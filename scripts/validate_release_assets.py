@@ -1,54 +1,33 @@
 #!/usr/bin/env python3
+"""Check exact release asset paths from canonical targets and verify manifest hashes."""
+import argparse, hashlib, json
 from pathlib import Path
-import argparse
-import sys
 import yaml
-
 ROOT=Path(__file__).resolve().parents[1]
-
-def load_cfg():
-    return yaml.safe_load((ROOT/"gpt-project.yaml").read_text(encoding="utf-8"))
-
-def expected_runtime_assets(cfg, version):
-    names=[]
-    for runtime_id, rcfg in (cfg.get("runtime") or {}).items():
-        if not isinstance(rcfg, dict) or rcfg.get("status")!="active":
-            continue
-        pattern=rcfg.get("artifact_name")
-        if not pattern:
-            raise SystemExit(f"Active runtime missing artifact_name: {runtime_id}")
-        names.append(pattern.format(version=version))
-    return sorted(names)
-
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--version", required=True)
-    p.add_argument("--dist", type=Path, default=ROOT/"dist")
-    p.add_argument("--print-paths", action="store_true")
-    a=p.parse_args()
-
-    cfg=load_cfg()
-    expected=expected_runtime_assets(cfg,a.version)
-    metadata=["SHA256SUMS.txt","DELIVERY-MANIFEST.json"]
-    required=expected+metadata
-    missing=[name for name in required if not (a.dist/name).is_file()]
-    actual_runtime=sorted(p.name for p in a.dist.glob("*.zip") if p.name in set(expected))
-
-    if missing or actual_runtime!=expected:
-        print("FAILED: declarative release assets", file=sys.stderr)
-        if missing:
-            print("missing:", *missing, sep="\n- ", file=sys.stderr)
-        if actual_runtime!=expected:
-            print("expected runtime assets:", *expected, sep="\n- ", file=sys.stderr)
-            print("actual runtime assets:", *actual_runtime, sep="\n- ", file=sys.stderr)
-        return 1
-
-    if a.print_paths:
-        for name in required:
-            print(str(a.dist/name))
+    p.add_argument("--version",required=True)
+    p.add_argument("--dist",type=Path,default=ROOT/"dist")
+    p.add_argument("--print-paths",action="store_true")
+    args=p.parse_args()
+    cfg=yaml.safe_load((ROOT/"gpt-project.yaml").read_text())
+    project=cfg["project"]["id"]
+    names={f"{project}-project-{args.version}.zip"}
+    names.update(t["filename_pattern"].replace("<project-id>",project).replace("<version>",args.version) for t in cfg["build_system"]["runtime_targets"].values())
+    names.add("SHA256SUMS.txt")
+    manifest=json.loads((args.dist/"DELIVERY-MANIFEST.json").read_text())
+    assert manifest["version"]==args.version
+    entries={x["file"]:x for x in manifest["artifacts"]}
+    assert len(entries)==len(manifest["artifacts"])
+    assert names==set(entries)
+    assert {p.name for p in args.dist.iterdir() if p.is_file()}==names|{"DELIVERY-MANIFEST.json"}
+    for f,x in entries.items():
+        data=(args.dist/f).read_bytes()
+        assert len(data)==x["size"] and hashlib.sha256(data).hexdigest()==x["sha256"], f
+    if args.print_paths:
+        print("\n".join(str(args.dist/f) for f in sorted(names|{"DELIVERY-MANIFEST.json"})))
     else:
-        print(f"OK: {len(expected)} active runtime assets + 2 metadata files verified")
+        print("PASS: seven ZIPs and two metadata files")
     return 0
-
 if __name__=="__main__":
     raise SystemExit(main())

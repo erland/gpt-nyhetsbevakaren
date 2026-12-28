@@ -1,49 +1,11 @@
 # STATUS
 
-## Produktstatus
+- Stabil publicerad referens: 1.0.0.
+- Migrerat källprojekt: 1.1.0, GPT Byggaren 1.7.1.
+- Sex byggmål aktiverade; Custom GPT avaktiverat.
+- En sammanhängande Skill; ingen separat Engine.
+- Ursprunglig canonical instruktion, samtliga Knowledge-filer och eval-filer bevarade.
+- Lokala kontroller omfattar canonical lint, hygiene, domänkontrakt, 33 instruction-adherence-definitioner och åtta E2E-definitioner, sex distributionspaket samt SHA-256 och release-assets.
+- GitHub Actions och funktionella tester i värdmiljöerna återstår. Ingen 1.1.0-release är publicerad.
 
-Nyhetsbevakaren **1.0.0** är stabilt releasad efter att `1.0.0-rc.2` praktiskt provkörts utan rapporterade blockerande fel. Funktionaliteten i 1.0.0 är fortsatt referens för den beteendebevarande migreringen.
-
-## GPT Byggaren 1.5.0-migrering
-
-Migreringen är nu i slutlig release-readiness.
-
-- fem aktiva runtimes: Chat ZIP, Custom GPT, Claude Projects, OpenCode och OpenAI Plugin,
-- canonical instruktion: `src/instructions/system.md`,
-- webbresearch/source navigation: required för aktuell nyhetsbevakning,
-- persistent workspace-state: inte required,
-- direkt schemaläggning: optional capability,
-- nyhetsprofil och schemaläggningsprompt: portabla artefakter,
-- OpenAI Plugin: Agent Plugins 1.0, skills-first, utan antagen MCP/Tasks,
-- deklarativ build och release från `gpt-project.yaml`,
-- exakt release-assetuppsättning valideras före publicering.
-
-## Kvalitetsgrindar
-
-CI verifierar:
-
-- projektlint,
-- GPT Builder 1.5 platform contracts,
-- project hygiene,
-- news robustness/hygiene,
-- build av fem runtimes,
-- distributionsvalidering,
-- runtime parity,
-- release asset set,
-- eval suite.
-
-Kritiska kvalitetsområden omfattar freshness, source quality, event deduplication, uncertainty, political neutrality och scheduling portability.
-
-## Stabil releasehistorik
-
-- Produktversion: `1.0.0`
-- Föregående RC: `1.0.0-rc.2`
-- Praktisk provkörning: godkänd 2026-09-12
-- Instruction-adherence-evals: 33
-- E2E-scenarier: 8
-
-## Nästa åtgärd
-
-När slutlig release-readiness och PR-CI är grön kan migrations-PR:n mergas. Därefter kan nästa stabila release skapas med semantisk release-tagg; taggen styr versionsnumret i runtime-distributionerna.
-
-Maskinläsbar migrationsstatus finns i `migration-status.yaml`.
+Se `migration-status.yaml` och `docs/migration-gpt-builder-1.7.1.md`. Nästa steg: överför verifierat källprojekt till en granskbar PR, kör CI och praktisk provkörning innan release.

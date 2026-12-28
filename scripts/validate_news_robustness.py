@@ -38,6 +38,8 @@ REQUIRED_E2E={
 }
 
 def tracked_files():
+    if not (ROOT/".git").exists():
+        return [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and p.relative_to(ROOT).parts[0] not in {"build","dist",".git"}]
     r=subprocess.run(["git","ls-files"],cwd=ROOT,text=True,capture_output=True,check=True)
     return [x.strip() for x in r.stdout.splitlines() if x.strip()]
 
@@ -77,8 +79,8 @@ def main():
     if state["portable_state"]["scheduling_prompt"]["self_contained"] is not True:
         errors.append("Schemaläggningsprompten måste vara självförsörjande")
 
-    active=[rid for rid,rcfg in cfg["runtime"].items() if isinstance(rcfg,dict) and rcfg.get("status")=="active"]
-    if set(active)!={"chat_zip","custom_gpt","claude_projects","opencode","openai_plugin"}:
+    active=set(cfg["build_system"]["targets"])-{"project"}
+    if active!={"chat","claude_project","claude_skills","claude_plugin","opencode","plugin"} or cfg["runtime"]["custom_gpt"]["enabled"]:
         errors.append(f"Oväntad aktiv runtime-uppsättning: {sorted(active)}")
 
     files=tracked_files()
@@ -89,7 +91,7 @@ def main():
         if norm.endswith((".pyc",".pyo",".DS_Store")):
             errors.append(f"Oönskad fil är spårad: {path}")
 
-    plugin=cfg["runtime"]["openai_plugin"]
+    plugin=cfg["runtime"]["plugin"]
     if plugin["compatibility"].get("external_integrations")!="none":
         errors.append("Plugin får inte deklarera externa integrationer")
     if plugin["compatibility"].get("scheduling_action")!="optional":

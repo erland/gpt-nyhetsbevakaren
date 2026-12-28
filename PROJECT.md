@@ -26,18 +26,10 @@ Projektet är research-heavy men inte stateful:
 
 ## Distributioner
 
-Fem aktiva runtimes byggs från samma canonical beteende:
-
-- Chat ZIP
-- Custom GPT
-- Claude Projects
-- OpenCode
-- OpenAI Plugin
-
-OpenAI Plugin använder Agent Plugins 1.0 och skills-first-struktur utan påhittad MCP- eller Tasks-integration.
+Sex byggmål från samma canonical instruktion: Chat ZIP, Claude Projects, Claude Skills, Claude Plugin, OpenCode och OpenAI Plugin. Custom GPT är historiskt och avaktiverat. En enda Skill bevarar det sammanhängande tre-fasflödet, med sju explicit utpekade Knowledge-referenser. Runtime-kod och separat Engine behövs inte.
 
 ## Kvalitet och release
 
-CI verifierar platform contracts, hygiene, news robustness, distributioner, runtime parity, release-assets och eval suite. GitHub Release publicerar exakt de aktiva runtime-assets som deklareras i `gpt-project.yaml`.
+Canonical GPT Byggaren 1.7.1 är versionslåst genom installerade originalfiler. CI och release validerar källkontrakt, domänrobusthet, eval-schema, sex distributioner, instruktions- och Knowledge-paritet samt exakt artefaktuppsättning. Release-taggen styr versionen. Funktionell host-acceptans och GitHub CI kvarstår före release av 1.1.0.
 
-Den ursprungliga produktutvecklingen finns kvar i `docs/development-plan.md`; GPT Byggaren 1.5.0-migreringen följs separat i `docs/migration-gpt-builder-1.5.0.md` och `migration-status.yaml`.
+Historisk produktplan: `docs/development-plan.md`. Migrering: `docs/migration-gpt-builder-1.7.1.md`. Föregående migrationsdokumentation finns kvar.
