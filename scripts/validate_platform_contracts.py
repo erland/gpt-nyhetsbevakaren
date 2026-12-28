@@ -23,6 +23,8 @@ def main():
         ("capabilities","schemas/capability-contract.schema.json"),
         ("artifacts","schemas/artifact-contract.schema.json"),
         ("state","schemas/state-contract.schema.json"),
+        ("workspace_state","schemas/workspace-state-contract.schema.json"),
+        ("skills","schemas/skill-contract.schema.json"),
         ("tools","schemas/tool-contract.schema.json"),
     ]:
         if key not in cfg:
@@ -73,12 +75,12 @@ def main():
             errors.append(f"Deklarerat script saknas: {script}")
 
     if errors:
-        print("FAILED: GPT Builder 1.5 platform contracts")
+        print("FAILED: GPT Builder 1.7.1 platform contracts")
         for e in errors: print("-",e)
         return 1
 
-    print("OK: GPT Builder 1.5 platform contracts")
-    print("Validated: required web research/source navigation, portable artifacts, non-persistent state and development tools")
+    print("OK: GPT Builder 1.7.1 platform contracts")
+    print("Validated: required web research/source navigation, portable artifacts, non-persistent state and runtime tools")
     return 0
 
 if __name__=="__main__":

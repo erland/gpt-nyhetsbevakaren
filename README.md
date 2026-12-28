@@ -1,38 +1,42 @@
 # Nyhetsbevakaren
 
-GPT-projekt för att konfigurera, köra och automatisera ämnesbaserad nyhetsbevakning.
+GPT för ämnesbaserad nyhetsbevakning: bygg en nyhetsprofil, kör aktuell källkritisk bevakning och skapa en portabel schemaläggningsprompt.
 
-Projektet bygger fem aktiva runtime-distributioner från samma canonical beteende:
+## Version och byggmål
 
-- Chat ZIP
-- Custom GPT
+Stabil produktreferens: 1.0.0. Migrerad källversion: 1.1.0 med canonical GPT Byggaren 1.7.1. Sex likvärdiga byggmål (värdmiljöparitet ska provköras):
+
+- ChatGPT Chat (Chat ZIP)
 - Claude Projects
+- Claude Skills
+- Claude Plugin
 - OpenCode
 - OpenAI Plugin
 
+Custom GPT är historiskt och avaktiverat. Inget separat projektspecifikt Engine-paket behövs; byggmotorn ingår versionslåst i källprojektet, inte i runtimes.
+
 ## Canonical modell
 
-- Canonical instruktion: `src/instructions/system.md`
+- Instruktion: `src/instructions/system.md`
 - Knowledge: `knowledge/`
 - Eval-manifest: `evals/test-manifest.yaml`
 - Projektkontrakt: `gpt-project.yaml`
 - Runtime-paritet: `docs/runtime-parity.md`
+- Status: `project-status.yaml` och `migration-status.yaml`
+- Migrationsplan: `docs/migration-gpt-builder-1.7.1.md`
 
-Nyhetsbevakning kräver aktuell webbresearch och källöppning. Persistent workspace-state krävs inte; återanvändbar konfiguration bärs av nyhetsprofilen och den självförsörjande schemaläggningsprompten.
+Aktuell webbsökning och källöppning krävs. Schemaläggning via Tasks är valfri, och portabel Markdown-prompt finns som fallback. Chatthistorik är inte auktoritativ persistent state.
 
-## Utveckling
+## Bygg och verifiera
 
-- Ursprunglig produktplan: `docs/development-plan.md`
-- GPT Byggaren 1.5.0-migrering: `docs/migration-gpt-builder-1.5.0.md`
-- Produktstatus: `project-status.yaml`
-- Migrationsstatus: `migration-status.yaml`
+Med Python 3.12 och `pip install pyyaml jsonschema`:
 
-## GitHub Actions
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+python scripts/lint_gpt_project.py --project-root .
+python scripts/project_hygiene.py --project-root . --mode checkpoint
+python scripts/build_distributions.py --project-root . --version 1.1.0
+python scripts/validate_release_readiness.py --version 1.1.0
+```
 
-CI verifierar projektlint, platform contracts, project hygiene, news robustness, build av fem runtimes, distributionsvalidering, runtime parity, release-assetuppsättning och eval suite.
-
-En publicerad GitHub Release använder release-taggen som versionskälla. Exakt de aktiva runtime-assets som deklareras i `gpt-project.yaml` publiceras tillsammans med `SHA256SUMS.txt` och `DELIVERY-MANIFEST.json`.
-
-## Stabil produktversion
-
-Aktuell stabil produktversion är `1.0.0`. Release candidate `1.0.0-rc.2` praktiskt provkördes utan rapporterade blockerande fel före stabilisering. Se `docs/release-1.0.0.md` och `docs/release-candidate.md` för releasehistorik.
+GitHub Actions kör samma kontroller. Release-taggen styr versionsnumret; sju ZIP-filer (källprojekt + sex distributionsmål), SHA256SUMS.txt och DELIVERY-MANIFEST.json publiceras efter verifiering. Lokalt byggresultat är inte en bekräftad publicering eller ett funktionellt värdmiljötest.

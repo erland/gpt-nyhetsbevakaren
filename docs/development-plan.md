@@ -215,8 +215,13 @@ Motivering: kärnuppgiften bygger på flerpass-research, källvärdering, aktual
 
 **Mål:** Praktiskt provköra RC:n och publicera `1.0.0` om inga blockerande fel återstår.
 
-## Första rekommenderade genomförandesteg
+## Historiskt första rekommenderade genomförandesteg
 
 **Steg 1 – Skapa projektgrund och canonical kontrakt.**
 
 Det steget skapar den första kompletta projekt-ZIP:en och lägger grunden för att därefter kunna fortsätta med kommandot **”Gör nästa steg”**.
+
+
+## Steg 15 – Migrering till GPT Byggaren 1.7.1
+
+Behåll 1.0.0 som funktionell referens; migrera projektets byggmodell till 1.1.0 med sex peer-distributioner. Se [migrationsplanen](migration-gpt-builder-1.7.1.md). Lokal slutverifiering innefattar schema, domänregler, eval-definitioner och paketering. Praktisk provkörning i målmiljöerna och GitHub-CI återstår innan release.
